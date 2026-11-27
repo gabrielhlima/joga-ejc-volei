@@ -92,14 +92,14 @@ main { max-width: 1180px; margin: 0 auto; padding: 12px 12px 96px; }
 .vista { animation: entra .35s var(--suave) both; }
 @keyframes entra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-.sub { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; margin-bottom: 14px; }
+/* 4 abas (27/11/2026): numa linha só; no celular estreito, 2 × 2 (a 320 px "Chaveamento" não cabe em 1/4 da tela) */
+.sub { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
+@media (max-width: 419px) { .sub { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sub a svg { display: inline; } .sub a { font-size: .86rem; } }
 .sub a { min-height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
   color: var(--tinta-2); background: var(--papel); border: 1px solid var(--linha); font-weight: 600; font-size: .86rem;
   transition: background .2s, color .2s, border-color .2s, transform .15s var(--mola); }
 .sub a:active { transform: scale(.96); }
 .sub a svg { width: 18px; height: 18px; flex: none; }
-/* no celular estreito, as abas internas ficam só com o nome (3 por linha a 320 px: "Classificação" não cabia com o ícone) */
-@media (max-width: 419px) { .sub a svg { display: none; } .sub a { font-size: .8rem; padding: 0 4px; text-align: center; line-height: 1.1; } }
 .sub a.ativa { color: #fff; border-color: transparent; background: var(--cor, var(--azul)); box-shadow: 0 6px 16px rgba(0, 0, 0, .12); }
 [data-esporte="society"] { --cor: var(--soc); --cor-claro: var(--soc-claro); }
 [data-esporte="volei"] { --cor: var(--vol); --cor-claro: var(--vol-claro); }
@@ -148,6 +148,15 @@ h2.bloco svg { width: 20px; height: 20px; flex: none; color: var(--cor, var(--az
 .chip--agendado { background: var(--ceu-claro); color: var(--azul); }
 .chip--vivo { background: var(--vermelho); color: #fff; }
 .chip--fim { background: var(--verde-claro); color: var(--verde); }
+/* o jogo concluído (27/11/2026, "deixar um check de concluído"): o selo verde, o fundo levemente verde e a borda verde */
+.jogo--fim { background: #F7FBF7; border-color: #CDE8CF; }
+.jogo--fim::before { background: var(--verde); }
+.concluido { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding: 12px 14px; border-radius: var(--raio);
+  background: var(--verde-claro); border: 1px solid #BFE3C1; color: #1E5B22; animation: entra .3s var(--suave); }
+.concluido > svg { width: 24px; height: 24px; flex: none; color: var(--verde); }
+.concluido > div { flex: 1 1 200px; font-size: .92rem; }
+.concluido .btn { min-height: 42px; font-size: .88rem; text-decoration: none; }
+.concluido .btn svg { width: 18px; height: 18px; }
 .chip--espera { background: #F1EEE6; color: var(--tinta-2); }
 .chip--ouro { background: var(--sol); color: #8A5A00; }
 .vivo-ponto { width: 8px; height: 8px; border-radius: 50%; background: #fff; display: inline-block; animation: pulsa 1.4s infinite; }
@@ -926,7 +935,7 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
   const ATIVOS = (Array.isArray(window.JOGA_ESPORTES) && window.JOGA_ESPORTES.some((e) => M.ESPORTES.includes(e)))
     ? M.ESPORTES.filter((e) => window.JOGA_ESPORTES.includes(e)) : M.ESPORTES;
   const UNICO = ATIVOS.length === 1 ? ATIVOS[0] : null;
-  const INICIO = UNICO ? `#/${UNICO}/agora` : '#/inicio';
+  const INICIO = UNICO ? `#/${UNICO}/jogos` : '#/inicio';
   const CHAVE = 'joga-ejc-2026:v1';
   const CHAVE_DESFAZER = 'joga-ejc-2026:desfazer';
   const app = document.getElementById('app');
@@ -1024,21 +1033,25 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
 
   // ═══ rotas ═══════════════════════════════════════════════════════════════════════════════════════════════════
   const ABAS = {
-    society: [['agora', 'Agora', 'raio'], ['jogos', 'Jogos', 'lista'], ['tabela', 'Classificação', 'tabela'], ['chave', 'Mata-mata', 'chave'], ['regras', 'Como usar e regras', 'livro'], ['times', 'Times', 'pessoas']],
-    volei: [['agora', 'Agora', 'raio'], ['jogos', 'Jogos', 'lista'], ['tabela', 'Classificação', 'tabela'], ['chave', 'Mata-mata', 'chave'], ['regras', 'Como usar e regras', 'livro'], ['times', 'Times', 'pessoas']],
-    domino: [['agora', 'Agora', 'raio'], ['jogos', 'Jogos', 'lista'], ['chave', 'Chaveamento', 'chave'], ['regras', 'Como usar e regras', 'livro'], ['times', 'Duplas', 'pessoas']],
+    // 27/11/2026, ele: "quero só deixar Jogos, Chaveamento, Como usar e a última tela, para que fique mais simples". O
+    // Agora saiu; a Classificação entrou dentro do Chaveamento (os grupos em cima, o mata-mata embaixo).
+    society: [['jogos', 'Jogos', 'lista'], ['chave', 'Chaveamento', 'chave'], ['regras', 'Como usar', 'livro'], ['times', 'Times', 'pessoas']],
+    volei: [['jogos', 'Jogos', 'lista'], ['chave', 'Chaveamento', 'chave'], ['regras', 'Como usar', 'livro'], ['times', 'Times', 'pessoas']],
+    domino: [['jogos', 'Jogos', 'lista'], ['chave', 'Chaveamento', 'chave'], ['regras', 'Como usar', 'livro'], ['times', 'Duplas', 'pessoas']],
   };
+  const ABA_ANTIGA = { agora: 'jogos', tabela: 'chave' };   // endereços salvos antes de 27/11 continuam abrindo
   function lerRota() {
     const partes = (location.hash || INICIO).replace(/^#\/?/, '').split('/');
     const [p0, p1, p2] = partes;
     if (p0 === 'telao') return { tela: 'telao' };
     if (T[p0] && ATIVOS.includes(p0)) {
       if (p1 === 'jogo' && p2 && M.defJogo(p0, p2)) return { tela: 'jogo', esp: p0, id: p2 };
-      const sub = ABAS[p0].some((a) => a[0] === p1) ? p1 : 'agora';
+      const p = ABA_ANTIGA[p1] || p1;
+      const sub = ABAS[p0].some((a) => a[0] === p) ? p : 'jogos';
       return { tela: 'esporte', esp: p0, sub };
     }
-    // no arquivo de um esporte só, o início (e qualquer endereço de outro esporte) é o "Agora" dele
-    if (UNICO) return { tela: 'esporte', esp: UNICO, sub: 'agora' };
+    // no arquivo de um esporte só, o início (e qualquer endereço de outro esporte) é a aba Jogos dele
+    if (UNICO) return { tela: 'esporte', esp: UNICO, sub: 'jogos' };
     return { tela: 'inicio' };
   }
   let rota = lerRota();
@@ -1106,7 +1119,7 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
       </div>
       ${UNICO ? '' : `<nav class="esportes" aria-label="Esportes">
         ${aba('inicio', 'Início', IC.casa, '#/inicio')}
-        ${ATIVOS.map((esp) => aba(esp, T[esp].curto, iconeEsporte(esp), `#/${esp}/${ultimaAba[esp] || 'agora'}`)).join('')}
+        ${ATIVOS.map((esp) => aba(esp, T[esp].curto, iconeEsporte(esp), `#/${esp}/${ultimaAba[esp] || 'jogos'}`)).join('')}
       </nav>`}
     </header>`;
   }
@@ -1134,7 +1147,7 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
   const rotuloJogo = (esp, d) => `nº ${M.ordemJogo(esp, d.id)} (${rotuloFase(esp, d)})`;
   function chipStatus(r) {
     if (r.status === 'ao_vivo') return '<span class="chip chip--vivo"><i class="vivo-ponto"></i>AO VIVO</span>';
-    if (r.status === 'encerrado') return `<span class="chip chip--fim">✓ ${r.esp === 'domino' ? 'Validado' : 'Encerrado'}</span>`;
+    if (r.status === 'encerrado') return '<span class="chip chip--fim">✓ Concluído</span>';
     if (M.ehMataMata(r.def) && !r.podeJogar) return '<span class="chip chip--espera">⏳ Aguardando</span>';
     return `<span class="chip chip--agendado">🕒 ${esc(r.horario || 'Horário a definir')}</span>`;
   }
@@ -1160,7 +1173,7 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
     const cls = (l) => (r.encerrado && r.vencedorId ? (r[l].id === r.vencedorId ? 'venceu' : 'perdeu') : '');
     const local = r.def.local ? `<span class="sep">·</span><span>${esc(r.def.local)}</span>` : '';
     const det = detalheJogo(r);
-    return `<a class="jogo ${r.status === 'ao_vivo' ? 'jogo--vivo' : ''}" href="#/${r.esp}/jogo/${r.def.id}" data-esporte="${r.esp}">
+    return `<a class="jogo ${r.status === 'ao_vivo' ? 'jogo--vivo' : ''} ${r.status === 'encerrado' ? 'jogo--fim' : ''}" href="#/${r.esp}/jogo/${r.def.id}" data-esporte="${r.esp}">
       <div class="jogo__topo">${seloOrdem(r.esp, r.def.id)}<span class="fase">${esc(rotuloFase(r.esp, r.def))}</span>${local}<span class="sep">·</span>${chipStatus(r)}</div>
       ${['a', 'b'].map((l) => `<div class="lado ${cls(l)}"><span class="lado__nome">${nomeLado(r.esp, r[l], M.ehMataMata(r.def))}</span><span class="lado__placar num" data-placar="${r.def.id}-${l}">${mostra ? pl[l] : ''}</span></div>`).join('')}
       ${det ? `<div class="jogo__rodape">${det}</div>` : ''}
@@ -1176,7 +1189,7 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
       const prox = proximos(esp, 1)[0];
       const camp = M.campeao(esp, estado);
       const pct = Math.round((pr.encerrados / pr.total) * 100);
-      return `<a class="esporte-card" href="#/${esp}/agora" data-esporte="${esp}">
+      return `<a class="esporte-card" href="#/${esp}/jogos" data-esporte="${esp}">
         <h3>${iconeEsporte(esp)} ${esc(T[esp].nome)}</h3>
         <div class="formato">${esc(T[esp].formato)}</div>
         <div class="barra" title="${pr.encerrados} de ${pr.total} jogos encerrados"><i style="width:${pct}%"></i></div>
@@ -1207,7 +1220,7 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
   function htmlEsporte(esp, sub) {
     const abas = `<nav class="sub" aria-label="Seções de ${esc(T[esp].nome)}">${ABAS[esp].map(([id, rot, ic]) => `<a href="#/${esp}/${id}" class="${sub === id ? 'ativa' : ''}">${IC[ic]}${rot}</a>`).join('')}</nav>`;
     const cab = `<div class="cabeca"><div><h1>${iconeEsporte(esp)} ${esc(T[esp].nome)}</h1><p>${esc(T[esp].formato)}</p></div>${botaoRedefinir(esp)}</div>`;
-    const conteudo = { agora: htmlAgora, jogos: htmlJogos, tabela: htmlTabelas, chave: htmlChave, regras: htmlComoUsar, times: htmlTimes }[sub](esp);
+    const conteudo = { jogos: htmlJogos, chave: htmlChaveamento, regras: htmlComoUsar, times: htmlTimes }[sub](esp);
     return cab + abas + conteudo;
   }
 
@@ -1235,7 +1248,7 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
       }
       return ts.map((t) => {
         if (!t.jogados) return `Grupo ${t.grupo}: ainda sem jogos encerrados.`;
-        if (t.completo && t.empates.length) return `Grupo ${t.grupo} encerrado com empate em todos os critérios: falta o <b>sorteio</b> (em Classificação).`;
+        if (t.completo && t.empates.length) return `Grupo ${t.grupo} encerrado com empate em todos os critérios: falta o <b>sorteio</b> (no Chaveamento).`;
         if (t.completo) return `Grupo ${t.grupo} encerrado: <b>${t.linhas.slice(0, 2).map((l) => esc(M.nomeTime(esp, l.id, estado))).join('</b> e <b>')}</b> vão às semifinais.`;
         const l = t.linhas[0];
         const pts = esp === 'society' ? `${l.pts} pts` : `${l.v} vitória${l.v === 1 ? '' : 's'}`;
@@ -1243,18 +1256,6 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
       }).join(' ');
     }
     return '';
-  }
-  function htmlAgora(esp) {
-    const rs = resolvidos(esp);
-    const vivos = rs.filter((r) => r.status === 'ao_vivo');
-    const prox = proximos(esp, esp === 'domino' ? 4 : (esp === 'volei' ? 4 : 3));
-    const ult = rs.filter((r) => r.encerrado).sort((x, y) => (y.reg.atualizadoEm || 0) - (x.reg.atualizadoEm || 0)).slice(0, 4);
-    return `<div class="conclusao">${IC.luz}<div>${conclusao(esp)}</div></div>
-      <h2 class="bloco">● Ao vivo <small>${vivos.length ? '' : 'nenhum jogo agora'}</small></h2>
-      ${vivos.length ? `<div class="grade grade--2">${vivos.map(htmlJogoCard).join('')}</div>` : '<div class="vazio">Toque num jogo em <b>Próximos</b> para começar a lançar.</div>'}
-      <h2 class="bloco">Próximos</h2>
-      ${prox.length ? `<div class="grade grade--2">${prox.map(htmlJogoCard).join('')}</div>` : '<div class="vazio">Nenhum jogo pronto para começar.</div>'}
-      ${ult.length ? `<h2 class="bloco">Últimos resultados</h2><div class="grade grade--2">${ult.map(htmlJogoCard).join('')}</div>` : ''}`;
   }
   function htmlJogos(esp) {
     const rs = resolvidos(esp);
@@ -1275,17 +1276,23 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
       blocos.push(['Semifinais', rs.filter((r) => r.def.fase === 'semi')]);
       blocos.push(['Grande Final', rs.filter((r) => r.def.fase === 'final')]);
     }
-    return blocos.map(([t, js]) => `<h2 class="bloco">${esc(t)}</h2><div class="grade grade--2">${js.map(htmlJogoCard).join('')}</div>`).join('');
+    const pr = M.progresso(esp, estado);
+    const topo = `<div class="conclusao">${IC.luz}<div>${conclusao(esp)}<br><small style="color:var(--tinta-2)"><b>✓ ${pr.encerrados} de ${pr.total}</b> jogos concluídos${pr.aoVivo ? ` · ${pr.aoVivo} ao vivo` : ''}. Toque num jogo para lançar o resultado; ao concluir, o chaveamento se atualiza sozinho.</small></div></div>`;
+    return topo + blocos.map(([t, js]) => `<h2 class="bloco">${esc(t)} <small>${js.filter((r) => r.encerrado).length} de ${js.length} concluído${js.length === 1 ? '' : 's'}</small></h2><div class="grade grade--2">${js.map(htmlJogoCard).join('')}</div>`).join('');
   }
 
-  // ── a classificação ─────────────────────────────────────────────────────────────────────────────────────────
-  function htmlTabelas(esp) {
+  // ── o chaveamento: os grupos (classificação) e o mata-mata numa tela só ───────────────────────────────────────
+  function htmlChaveamento(esp) {
+    if (esp === 'domino') return htmlChave(esp);
     const grupos = Object.keys(T[esp].grupos);
     return `<div class="conclusao">${IC.luz}<div>${conclusao(esp)}</div></div>
+      <h2 class="bloco">${IC.tabela} Fase de grupos <small>os ${T[esp].classificam} primeiros de cada grupo vão às semifinais</small></h2>
       <div class="grade grade--2">${grupos.map((g) => htmlTabelaGrupo(esp, g)).join('')}</div>
       <div class="legenda"><span><i style="background:var(--verde)"></i>✓ Classificado para a semifinal (grupo encerrado)</span>
       <span><i style="background:var(--ceu-claro)"></i>Na zona de classificação (provisório)</span></div>
-      <p class="vazio">Ordem: ${esc(M.tabelaGrupo(esp, grupos[0], estado).criterios)}. O confronto direto só desempata quando são <b>duas</b> equipes.</p>`;
+      <p class="vazio">Ordem: ${esc(M.tabelaGrupo(esp, grupos[0], estado).criterios)}. O confronto direto só desempata quando são <b>duas</b> equipes.</p>
+      <h2 class="bloco">${IC.chave} Mata-mata <small>Semifinal 1: 1º A × 2º B · Semifinal 2: 1º B × 2º A</small></h2>
+      ${htmlChave(esp, true)}`;
   }
   function htmlTabelaGrupo(esp, g, telao) {
     const t = M.tabelaGrupo(esp, g, estado);
@@ -1319,7 +1326,7 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
   }
 
   // ── o chaveamento ───────────────────────────────────────────────────────────────────────────────────────────
-  function htmlChave(esp) {
+  function htmlChave(esp, soChave) {
     const rs = resolvidos(esp);
     const fases = esp === 'domino' ? ['oitavas', 'quartas', 'semi', 'final'] : ['semi', 'final'];
     const camp = M.campeao(esp, estado);
@@ -1330,6 +1337,7 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
     const intro = esp === 'domino'
       ? 'Mata-mata direto: quem vence 2 jogos (MD3) passa. O vencedor de cada confronto entra sozinho na fase seguinte assim que o resultado é validado.'
       : 'Semifinal 1: 1º Grupo A × 2º Grupo B · Semifinal 2: 1º Grupo B × 2º Grupo A. Os nomes entram sozinhos quando os dois grupos acabam.';
+    if (soChave) return `<div class="chave">${colunas}${trofeu}</div>`;
     return `<div class="conclusao">${IC.luz}<div>${conclusao(esp)}<br><small style="color:var(--tinta-2)">${intro}</small></div></div><div class="chave">${colunas}${trofeu}</div>`;
   }
 
@@ -1348,10 +1356,10 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
     }[esp];
     const exemplo = { society: '"pênaltis não terminam empatados"', volei: '"o set 1 (27 × 24) não existe"', domino: '"5 × 3: ninguém chegou a 6"' }[esp];
     const anda = esp === 'domino'
-      ? `A dupla vencedora vai sozinha para a fase seguinte na aba <b>${aba('chave')}</b>. O jogo seguinte fica "Aguardando" até os dois confrontos que o alimentam serem validados.`
-      : `O resultado entra na aba <b>${aba('tabela')}</b>. Quando o grupo termina, os 2 primeiros vão sozinhos às semifinais (aba <b>${aba('chave')}</b>), e quem vence a semifinal vai à final.`;
+      ? `O confronto ganha <b>✓ Concluído</b> e a dupla vencedora vai sozinha para a fase seguinte na aba <b>${aba('chave')}</b>. O jogo seguinte fica "Aguardando" até os dois confrontos que o alimentam serem validados.`
+      : `O jogo ganha <b>✓ Concluído</b> e a aba <b>${aba('chave')}</b> se atualiza na hora: a classificação dos grupos e, quando o grupo termina, os 2 primeiros nas semifinais; quem vence a semifinal vai à final.`;
     const passos = [
-      ['Ache o jogo', `Na aba <b>Agora</b> ficam o jogo em andamento e os próximos; na aba <b>Jogos</b>, todos, por fase. Cada jogo tem um <b>número (Nº)</b> na ordem da programação, para a mesa chamar "o jogo nº 5". Toque no jogo para abrir.`],
+      ['Ache o jogo', `Na aba <b>Jogos</b> estão todos, por fase, cada um com o seu <b>número (Nº)</b> na ordem da programação, para a mesa chamar "o jogo nº 5". Os que já foram lançados ficam com <b>✓ Concluído</b>. Toque no jogo para abrir.`],
       ['Digite o placar', `Digite ${placar}. Enquanto você digita, a faixa <b>verde</b> diz quem vence e a <b>vermelha</b> diz por que o placar não vale (ex.: ${exemplo}). O Enter passa para o campo seguinte.`],
       [botao, `O botão verde embaixo confere a regra, mostra o resultado para você confirmar e grava. ${anda}`],
     ];
@@ -1369,9 +1377,9 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
     ];
     const empate = esp === 'domino'
       ? ['Duplas e horários', `Na aba <b>${aba('times')}</b>, preencha o parceiro de cada capitão e o horário de cada jogo (o regulamento deixa os horários para a mesa).`]
-      : ['Empate em tudo na classificação', `Duas equipes empatadas em tudo: vale o confronto direto. Três empatadas em tudo: a aba <b>${aba('tabela')}</b> mostra um aviso com <b>Sortear agora</b> ou <b>Definir a ordem do sorteio feito na mesa</b>, e a ordem fica gravada. Nomes e horários se ajustam na aba <b>${aba('times')}</b>.`];
+      : ['Empate em tudo na classificação', `Duas equipes empatadas em tudo: vale o confronto direto. Três empatadas em tudo: a aba <b>${aba('chave')}</b> mostra um aviso com <b>Sortear agora</b> ou <b>Definir a ordem do sorteio feito na mesa</b>, e a ordem fica gravada. Nomes e horários se ajustam na aba <b>${aba('times')}</b>.`];
     const lista = (itens) => `<ul class="lista-uso">${itens.map((t) => `<li>${t}</li>`).join('')}</ul>`;
-    return `<div class="conclusao">${IC.info}<div>Em ${passos.length} passos: <b>ache o jogo</b>, <b>digite o placar</b> e toque em <b>${botao}</b>. ${esp === 'domino' ? 'O chaveamento anda' : 'A classificação e o mata-mata andam'} sozinho${esp === 'domino' ? '' : 's'}; o resto é opcional ou serve para corrigir.</div></div>
+    return `<div class="conclusao">${IC.info}<div>Em ${passos.length} passos: <b>ache o jogo</b>, <b>digite o placar</b> e toque em <b>${botao}</b>. O jogo ganha <b>✓ Concluído</b> e o ${esp === 'domino' ? 'chaveamento' : 'chaveamento (com a classificação)'} se atualiza sozinho; o resto é opcional ou serve para corrigir.</div></div>
       <h2 class="bloco">${IC.check} Passo a passo</h2>
       <ol class="passos">${passos.map(([t, d]) => `<li><div><h3>${esc(t)}</h3><p>${d}</p></div></li>`).join('')}</ol>
       <div class="grade grade--2" style="margin-top:12px">
@@ -1428,7 +1436,7 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
   // ═══ a partida: a tela de lançar ══════════════════════════════════════════════════════════════════════════════
   function htmlPartida(esp, id) {
     const r = M.resolverJogo(esp, M.defJogo(esp, id), estado);
-    const volta = `<a class="voltar" href="#/${esp}/${ultimaAba[esp] || 'agora'}">${IC.voltar} Voltar</a>`;
+    const volta = `<a class="voltar" href="#/${esp}/${ultimaAba[esp] || 'jogos'}">${IC.voltar} Voltar</a>`;
     const pl = M.placarResumo(esp, r.an);
     const nome = (l) => (r[l].id ? `${esc(M.nomeTime(esp, r[l].id, estado))}${esp === 'domino' && M.parceiro(esp, r[l].id, estado) ? `<small>& ${esc(M.parceiro(esp, r[l].id, estado))}</small>` : ''}${M.ehMataMata(r.def) ? `<small>${esc(r[l].origem || '')}</small>` : ''}`
       : `${esc(r[l].rotulo)}${r[l].provisorio ? `<small>hoje: ${esc(M.nomeTime(esp, r[l].provisorio, estado))}</small>` : ''}`);
@@ -1460,7 +1468,9 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
       : `<div class="acoes-pe"><button class="btn" type="button" data-acao="desfazer" data-id="${id}" title="Desfazer a última ação" ${(pilhas[id] || []).length ? '' : 'disabled'}>${IC.desfazer}</button>
           <button class="btn btn--verde" type="button" data-acao="salvar-resultado" data-esp="${esp}" data-id="${id}">${IC.check} ${esp === 'domino' ? 'Validar e encerrar' : 'Salvar e encerrar'}</button></div>`;
     const zerar = estado.jogos[id] ? `<div class="zerar-linha"><button class="btn btn--fantasma btn--zerar" type="button" data-acao="redefinir-jogo" data-esp="${esp}" data-id="${id}">${IC.zerar} Redefinir este jogo</button></div>` : '';
-    return `${volta}${placar}${painel}${zerar}${pe}`;
+    const feito = encerrado ? `<div class="concluido" role="status">${IC.check}<div><b>Jogo concluído.</b> ${M.ehMataMata(r.def) || r.def.fase === 'grupo' ? 'A classificação e o chaveamento já foram atualizados.' : ''}</div>
+      <a class="btn btn--azul" href="#/${esp}/chave">${IC.chave} Ver o chaveamento</a><a class="btn" href="#/${esp}/jogos">${IC.lista} Voltar aos jogos</a></div>` : '';
+    return `${volta}${placar}${feito}${painel}${zerar}${pe}`;
   }
 
   // ── o resultado: o formulário do placar final (o caminho principal) e os detalhes opcionais ──────────────────
@@ -1855,7 +1865,7 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
     Object.keys(T[esp].grupos).forEach((g, i) => {
       const t = M.tabelaGrupo(esp, g, estado);
       if (t.completo && !antesTabelas[i]) {
-        setTimeout(() => avisar(t.empates.length ? `Grupo ${g} encerrado com empate em todos os critérios: sorteio na Classificação.`
+        setTimeout(() => avisar(t.empates.length ? `Grupo ${g} encerrado com empate em todos os critérios: sorteio no Chaveamento.`
           : `Grupo ${g} encerrado: ${t.linhas.slice(0, 2).map((l) => M.nomeTime(esp, l.id, estado)).join(' e ')} vão às semifinais.`, 'ok', 5000), 700);
       }
     });

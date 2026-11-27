@@ -117,7 +117,7 @@ joga-ejc/
 │   └── publicar.py          monta C:\joga-ejc-<esporte>\ para subir no GitHub Pages
 └── testes/
     ├── teste_motor.js       node: as regras (65 checks)
-    ├── teste_tela.py        Chrome headless: um torneio jogado com cliques de verdade + larguras (75 checks)
+    ├── teste_tela.py        Chrome headless: um torneio jogado com cliques de verdade + larguras (80 checks)
     ├── teste_arquivos.py    Chrome headless: os 3 arquivos de esporte (30 checks)
     └── prints.py            prints das telas para conferir o visual
 ```
@@ -271,7 +271,12 @@ na tabela oficial + 1), `normalizarEstado` (backup de outro sistema vira estado 
 | rota | tela |
 |---|---|
 | `#/inicio` | os três torneios (progresso, ao vivo, próximo, campeão) e os links de "Como usar" |
-| `#/<esporte>/agora` · `jogos` · `tabela` · `chave` · `regras` · `times` | as abas do esporte: Agora, Jogos, Classificação, Mata-mata (Dominó: Chaveamento), **Como usar e regras**, Times (Dominó: Duplas) |
+| `#/<esporte>/jogos` · `chave` · `regras` · `times` | as **4 abas** do esporte: **Jogos** (todos, por fase, com o resumo "✓ N de M concluídos"), **Chaveamento** (no Society e no Vôlei, a classificação dos grupos em cima e o mata-mata embaixo; no Dominó, o chaveamento), **Como usar** (com as regras), **Times** (Dominó: Duplas). Os endereços antigos `agora` e `tabela` abrem Jogos e Chaveamento |
+
+*Simplificado em 27/11/2026* (pedido: *"quero só deixar Jogos, Chaveamento, Como usar e a última tela, para que fique
+mais simples, e deixar um check de concluído"*): saíram as abas Agora e Classificação (que entrou no Chaveamento). O jogo
+lançado fica com **✓ Concluído** (selo verde, card com fundo e borda verdes) na lista, e na tela dele aparece a faixa
+"**Jogo concluído.** A classificação e o chaveamento já foram atualizados", com **Ver o chaveamento** e **Voltar aos jogos**.
 | `#/<esporte>/jogo/<id>` | a tela de lançar o resultado |
 | `#/telao` | o modo projeção |
 
@@ -377,7 +382,7 @@ Resultado: ~460 KB por arquivo, tudo dentro.
 | teste | o que garante |
 |---|---|
 | `teste_motor.js` (node, 65) | as regras de cada esporte, placares impossíveis recusados, desempates (confronto direto, empate de três e sorteio), chaveamento (quem passa), reabrir bloqueado, juntar backups, Nº de ordem |
-| `teste_tela.py` (Chrome headless, 75) | um torneio jogado **com cliques de verdade**: sem cronômetro; gol com nome, gol contra, −1, 2º amarelo → vermelho, desfazer; prévia; salvar sem placar não grava; SF 1 × 1 abrindo pênaltis (3 × 3 recusado, 3 × 4 aceito); Enter; festa; vôlei ponto a ponto e pelos sets (27 × 24 recusado ao digitar); dominó por batidas e por placar; sorteio; reabrir bloqueado; recarregar sem perder; Telão em outra aba; backup baixado; Como usar; Nº; redefinir (jogo, esporte, desfazer); **14 telas × 11 larguras (320 a 1920 px) sem rolagem lateral**; console sem erro |
+| `teste_tela.py` (Chrome headless, 80) | um torneio jogado **com cliques de verdade**: sem cronômetro; as 4 abas e o ✓ Concluído (card, resumo, faixa "Jogo concluído", Chaveamento com grupos e mata-mata); gol com nome, gol contra, −1, 2º amarelo → vermelho, desfazer; prévia; salvar sem placar não grava; SF 1 × 1 abrindo pênaltis (3 × 3 recusado, 3 × 4 aceito); Enter; festa; vôlei ponto a ponto e pelos sets (27 × 24 recusado ao digitar); dominó por batidas e por placar; sorteio; reabrir bloqueado; recarregar sem perder; Telão em outra aba; backup baixado; Como usar; Nº; redefinir (jogo, esporte, desfazer); **14 telas × 11 larguras (320 a 1920 px) sem rolagem lateral**; console sem erro |
 | `teste_arquivos.py` (30) | cada arquivo de esporte abre direto nele, sem os outros (nem por endereço); lança; Telão só com ele; larguras; o geral vê o que os três lançaram; redefinir num arquivo só não apaga os outros esportes |
 
 Regras de trabalho que ajudaram: **rodar a suíte inteira antes de cada entrega**; **duas rodadas verdes** nos testes de
@@ -399,7 +404,10 @@ correções; (3) As regras e a programação com o Nº de cada jogo. Como funcio
    recorte de computador (inteiro no celular vira uma fita).
 3. Monta uma página HTML A4 (cabeçalho com a logo, quadros, tabela) e **imprime em PDF pelo próprio Chrome**
    (`print_page`).
-4. **Para com erro** se alguma página passar do A4 (mede `scrollHeight − clientHeight`) ou se saírem mais de 3 páginas.
+4. No topo da 1ª página, uma faixa com o **link clicável do site** do esporte, do PDF e dos outros esportes (o endereço
+   vem de `SITE` no `guia.py`, ou da variável `GUIA_SITE="https://outro.exemplo/{esp}/"`); o rodapé de cada página repete
+   o link.
+5. **Para com erro** se alguma página passar do A4 (mede `scrollHeight − clientHeight`) ou se saírem mais de 3 páginas.
    `GUIA_PREVIA=<pasta>` salva um PNG de cada página para conferir.
 
 ---
@@ -419,6 +427,12 @@ Sem publicar, o arquivo `.html` funciona no computador e no Android (abrir com o
 `index.html` (o arquivo do esporte), o guia em PDF, `README.md`, `.nojekyll` e uma cópia deste documento. No GitHub:
 New repository (público) → "uploading an existing file" → arrastar os arquivos → Commit → Settings → Pages → Deploy from
 a branch → `main` / root. O link sai em 1 a 2 min: `https://<usuario>.github.io/joga-ejc-society/`.
+
+**Para atualizar o site depois** (uma correção, um nome, o guia): mexer em `fonte/` → `python fonte/montar.py` → os
+testes → `python fonte/guia.py` (se a tela ou o texto mudou) → `python fonte/publicar.py` → no repositório de cada
+esporte, **Add file → Upload files**, arrastar **só os arquivos que mudaram** (o mesmo nome substitui) → **Commit
+changes**. O Pages republica sozinho em 1 a 2 min (aba **Actions** mostra o andamento); no celular, recarregar a página.
+O endereço não muda, então os dados que cada aparelho já lançou continuam lá.
 
 Cuidados: **não trocar o nome do site/repositório depois de começar a lançar** (os dados ficam por endereço e cada
 aparelho "perderia" o que lançou); no iPhone, abrir sempre do mesmo jeito (o Safari e o ícone na tela de início guardam
