@@ -199,6 +199,10 @@ h2.bloco svg { width: 20px; height: 20px; flex: none; color: var(--cor, var(--az
 .tabela-grupo td.time { text-align: left; font-weight: 600; overflow-wrap: anywhere; min-width: 90px; }
 .tabela-grupo td.pos { width: 28px; font-weight: 800; color: var(--tinta-2); }
 .tabela-grupo td.destaque { font-weight: 800; color: var(--tinta); }
+/* os cartões do Society na classificação (28/11/2026): amarelos e vermelhos lado a lado, critério de desempate */
+.tabela-grupo td.cart { white-space: nowrap; font-size: .78rem; color: var(--tinta-2); }
+.tabela-grupo .cart-q { display: inline-flex; align-items: center; gap: 2px; margin: 0 2px; }
+.tabela-grupo .cart-q .carta { width: 8px; height: 11px; }
 .tabela-grupo tr.passa td.pos { color: #fff; }
 .tabela-grupo tr.passa td.pos span { background: var(--verde); border-radius: 8px; padding: 2px 7px; }
 .tabela-grupo tr.zona td.pos span { background: var(--ceu-claro); color: var(--azul); border-radius: 8px; padding: 2px 7px; }
@@ -206,6 +210,8 @@ h2.bloco svg { width: 20px; height: 20px; flex: none; color: var(--cor, var(--az
 .tabela-grupo .col-extra { display: none; }
 @media (min-width: 420px) { .tabela-grupo { font-size: .9rem; } .tabela-grupo td, .tabela-grupo th { padding-left: 5px; padding-right: 5px; } }
 @media (min-width: 520px) { .tabela-grupo .col-extra { display: table-cell; } }
+/* 28/11/2026: com a coluna de cartões, as duas tabelas lado a lado (720 a 899 px) não cabem com GP e GC: o SG fica */
+@media (min-width: 720px) and (max-width: 899px) { .grade--2 .tabela-grupo .col-extra { display: none; } }
 .legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .76rem; color: var(--tinta-2); margin-top: 10px; }
 .legenda span { display: inline-flex; align-items: center; gap: 5px; }
 .legenda i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
@@ -1249,6 +1255,7 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
   const DUPLAS = new Set(['domino', 'futevolei']);
   const nomeGrupo = (esp, g) => (T[esp].grupoUnico ? 'Classificatória' : `Grupo ${g}`);
   const destinoGrupo = (esp) => (T[esp].grupoUnico ? 'à Grande Final' : 'às semifinais');
+  const encerradoDo = (esp) => (T[esp].grupoUnico ? 'encerrada' : 'encerrado');   // "a Classificatória" × "o Grupo A"
   function rotuloFase(esp, d) {
     if (d.fase === 'grupo') return nomeGrupo(esp, d.grupo);
     if (esp === 'domino' && d.fase === 'oitavas') return `Oitavas ${d.nome} · ${d.rodada}`;
@@ -1367,8 +1374,8 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
       }
       return ts.map((t) => {
         if (!t.jogados) return `${nomeGrupo(esp, t.grupo)}: ainda sem jogos encerrados.`;
-        if (t.completo && t.empates.length) return `${nomeGrupo(esp, t.grupo)} encerrada com empate em todos os critérios: falta o <b>sorteio</b> (no Chaveamento).`;
-        if (t.completo) return `${nomeGrupo(esp, t.grupo)} encerrada: <b>${t.linhas.slice(0, 2).map((l) => esc(M.nomeTime(esp, l.id, estado))).join('</b> e <b>')}</b> vão ${destinoGrupo(esp)}.`;
+        if (t.completo && t.empates.length) return `${nomeGrupo(esp, t.grupo)} ${encerradoDo(esp)} com empate em todos os critérios: falta o <b>sorteio</b> (no Chaveamento).`;
+        if (t.completo) return `${nomeGrupo(esp, t.grupo)} ${encerradoDo(esp)}: <b>${t.linhas.slice(0, 2).map((l) => esc(M.nomeTime(esp, l.id, estado))).join('</b> e <b>')}</b> vão ${destinoGrupo(esp)}.`;
         const l = t.linhas[0];
         const pts = esp === 'society' ? `${l.pts} pts` : `${l.v} vitória${l.v === 1 ? '' : 's'}`;
         return `${nomeGrupo(esp, t.grupo)}: lidera <b>${esc(M.nomeTime(esp, l.id, estado))}</b> (${pts}), ${t.jogados} de ${t.total} jogos.`;
@@ -1421,7 +1428,7 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
     const t = M.tabelaGrupo(esp, g, estado);
     const fut = esp === 'society';
     const cab = fut
-      ? '<tr><th>#</th><th>Time</th><th title="Pontos">P</th><th title="Jogos">J</th><th title="Vitórias">V</th><th title="Empates">E</th><th title="Derrotas">D</th><th class="col-extra" title="Gols pró">GP</th><th class="col-extra" title="Gols contra">GC</th><th title="Saldo de gols">SG</th></tr>'
+      ? '<tr><th>#</th><th>Time</th><th title="Pontos">P</th><th title="Jogos">J</th><th title="Vitórias">V</th><th title="Empates">E</th><th title="Derrotas">D</th><th class="col-extra" title="Gols pró">GP</th><th class="col-extra" title="Gols contra">GC</th><th title="Saldo de gols">SG</th><th class="cart" title="Cartões: amarelos e vermelhos. Desempatam depois do confronto direto (menos vermelhos, depois menos amarelos)">Cart.</th></tr>'
       : esp === 'futevolei'
         ? '<tr><th>#</th><th>Dupla</th><th title="Vitórias">V</th><th title="Jogos">J</th><th title="Derrotas">D</th><th class="col-extra" title="Pontos pró">PP</th><th class="col-extra" title="Pontos contra">PC</th><th title="Saldo de pontos">Saldo</th></tr>'
         : '<tr><th>#</th><th>Time</th><th title="Vitórias">V</th><th title="Jogos">J</th><th title="Derrotas">D</th><th class="col-extra" title="Sets pró">SP</th><th class="col-extra" title="Sets contra">SC</th><th title="Saldo de sets">SS</th><th title="Saldo de pontos">SPts</th></tr>';
@@ -1434,7 +1441,8 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
         ? `<i class="carta carta--amarelo"></i> cartões (${l.cv} V, ${l.ca} A)` : '⚔ confronto direto'}</span>` : '';
       const nome = `${esc(M.nomeTime(esp, l.id, estado))}${cls === 'passa' ? ' <span style="color:var(--verde)" title="Classificado">✓</span>' : ''}${crit}`;
       const c = fut
-        ? `<td class="destaque num">${l.pts}</td><td class="num">${l.j}</td><td class="num">${l.v}</td><td class="num">${l.e}</td><td class="num">${l.d}</td><td class="num col-extra">${l.gp}</td><td class="num col-extra">${l.gc}</td><td class="num">${sinal(l.sg)}</td>`
+        ? `<td class="destaque num">${l.pts}</td><td class="num">${l.j}</td><td class="num">${l.v}</td><td class="num">${l.e}</td><td class="num">${l.d}</td><td class="num col-extra">${l.gp}</td><td class="num col-extra">${l.gc}</td><td class="num">${sinal(l.sg)}</td>
+          <td class="cart" title="${l.ca} amarelo${l.ca === 1 ? '' : 's'} e ${l.cv} vermelho${l.cv === 1 ? '' : 's'}"><span class="cart-q"><i class="carta carta--amarelo"></i>${l.ca}</span><span class="cart-q"><i class="carta carta--vermelho"></i>${l.cv}</span></td>`
         : esp === 'futevolei'
           ? `<td class="destaque num">${l.v}</td><td class="num">${l.j}</td><td class="num">${l.d}</td><td class="num col-extra">${l.pp}</td><td class="num col-extra">${l.pc}</td><td class="num">${sinal(l.ps)}</td>`
           : `<td class="destaque num">${l.v}</td><td class="num">${l.j}</td><td class="num">${l.d}</td><td class="num col-extra">${l.sp}</td><td class="num col-extra">${l.sc}</td><td class="num">${sinal(l.ss)}</td><td class="num">${sinal(l.ps)}</td>`;
@@ -2069,8 +2077,8 @@ body.modo-telao { background: var(--azul-noite); color: #fff; }
     Object.keys(T[esp].grupos).forEach((g, i) => {
       const t = M.tabelaGrupo(esp, g, estado);
       if (t.completo && !antesTabelas[i]) {
-        setTimeout(() => avisar(t.empates.length ? `${nomeGrupo(esp, g)} encerrada com empate em todos os critérios: sorteio no Chaveamento.`
-          : `${nomeGrupo(esp, g)} encerrada: ${t.linhas.slice(0, 2).map((l) => M.nomeTime(esp, l.id, estado)).join(' e ')} vão ${destinoGrupo(esp)}.`, 'ok', 5000), 700);
+        setTimeout(() => avisar(t.empates.length ? `${nomeGrupo(esp, g)} ${encerradoDo(esp)} com empate em todos os critérios: sorteio no Chaveamento.`
+          : `${nomeGrupo(esp, g)} ${encerradoDo(esp)}: ${t.linhas.slice(0, 2).map((l) => M.nomeTime(esp, l.id, estado)).join(' e ')} vão ${destinoGrupo(esp)}.`, 'ok', 5000), 700);
       }
     });
     const camp = M.campeao(esp, estado);
