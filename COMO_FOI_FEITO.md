@@ -22,12 +22,13 @@ de quem o construiu.
 
 ## 1. O que é
 
-Um **sistema de jogos em HTML** para um torneio de um dia com três esportes:
+Um **sistema de jogos em HTML** para um torneio de um dia com quatro esportes (o Futevôlei entrou em 28/11/2026):
 
 | esporte | formato | regras principais |
 |---|---|---|
 | **Society** (futebol) | 6 equipes, 2 grupos de 3, semifinais (1ºA × 2ºB, 1ºB × 2ºA) e final | vitória 3, empate 1, derrota 0; desempate: pontos, saldo, gols marcados, confronto direto (só entre duas), sorteio; mata-mata empatado vai aos pênaltis, sem prorrogação |
 | **Vôlei** | 8 equipes, 2 grupos de 4, 2 quadras, semifinais e final | melhor de 3 sets (25, 25 e 15), 2 pontos de vantagem; classificação: vitórias, saldo de sets, saldo de pontos, confronto direto, sorteio |
+| **Futevôlei** (desde 28/11/2026) | 4 duplas, todos contra todos (6 jogos, 2 quadras), as 2 primeiras na Grande Final | set único até 18 na classificatória e até 21 na final, 2 de vantagem; classificação: vitórias, saldo de pontos, pontos marcados, confronto direto, sorteio |
 | **Dominó** | 16 duplas, mata-mata direto (oitavas, quartas, semis, final), 4 mesas | melhor de 3 jogos; cada jogo vai a 6 pontos; se chegar a 5 × 5, até uma dupla abrir 2; batida vale 1 (normal), 2 (carroça), 3 (cruzada) ou 4 (cruzada de carroça) |
 
 O mesário abre o jogo, **digita o placar final** e toca em **Salvar e encerrar**. O sistema confere a regra, grava,
@@ -69,7 +70,7 @@ aberto, botão de redefinir, aba de como usar, número de ordem dos jogos, PDF e
  ┌──────────────┐
  │ app.html     │  esqueleto com marcas {{...}}
  │ estilo.css   │──┐
- │ motor.js     │  │   montar.py (Python + Pillow)        joga-ejc.html            (os 3 esportes)
+ │ motor.js     │  │   montar.py (Python + Pillow)        joga-ejc.html            (os 4 esportes)
  │ tela.js      │  ├─▶ troca as marcas pelo conteúdo ──▶ joga-ejc-society.html    (só o Society)
  │ fontes-geist │  │   logo 13 MB → WebP 360 px         joga-ejc-volei.html      (só o Vôlei)
  │ logo (PNG)   │──┘   ícone → PNG 128 px               joga-ejc-domino.html     (só o Dominó)
@@ -102,7 +103,7 @@ Princípios:
 joga-ejc/
 ├── COMO_FOI_FEITO.md        este documento
 ├── README.md                o diário técnico (cada mudança com data, o que foi medido e testado)
-├── joga-ejc.html            o sistema, 3 esportes (GERADO: não editar à mão)
+├── joga-ejc.html            o sistema, 4 esportes (GERADO: não editar à mão)
 ├── joga-ejc-society.html / -volei.html / -domino.html     um por esporte (GERADOS)
 ├── joga-ejc-guia-society.pdf / -volei.pdf / -domino.pdf   os guias de 3 páginas (GERADOS)
 ├── (os PDFs originais das tabelas e a logo)
@@ -112,12 +113,12 @@ joga-ejc/
 │   ├── tela.js              rotas, desenho, ações, diálogos, Telão, backup
 │   ├── estilo.css           o visual (tokens de cor da logo, celular primeiro); {{LOGO}} dentro
 │   ├── fontes-geist.css     a fonte Geist embutida em base64 (nada baixado da internet)
-│   ├── montar.py            gera os 4 HTML
+│   ├── montar.py            gera os 5 HTML (o geral e um por esporte)
 │   ├── guia.py              gera os 3 PDFs (texto da própria tela + prints do sistema)
 │   └── publicar.py          monta C:\joga-ejc-<esporte>\ para subir no GitHub Pages
 └── testes/
-    ├── teste_motor.js       node: as regras (65 checks)
-    ├── teste_tela.py        Chrome headless: um torneio jogado com cliques de verdade + larguras (80 checks)
+    ├── teste_motor.js       node: as regras (77 checks)
+    ├── teste_tela.py        Chrome headless: um torneio jogado com cliques de verdade + larguras (95 checks)
     ├── teste_arquivos.py    Chrome headless: os 3 arquivos de esporte (30 checks)
     └── prints.py            prints das telas para conferir o visual
 ```
@@ -125,7 +126,7 @@ joga-ejc/
 Comandos:
 
 ```bash
-python fonte/montar.py          # depois de mexer em fonte/: gera os 4 HTML
+python fonte/montar.py          # depois de mexer em fonte/: gera os 5 HTML
 node testes/teste_motor.js      # as regras
 python testes/teste_tela.py     # a tela (Chrome headless, perfil temporário apagado no fim)
 python testes/teste_arquivos.py # os arquivos de cada esporte
@@ -193,7 +194,8 @@ Um arquivo dividido em seções numeradas. Tudo é função pura: recebe o estad
 
 ### 6.1 Society (`analisarFutebol(reg, mataMata)`)
 
-Placar = contagem de `gols` por `lado`; cartões somados por tipo. Empate na fase de grupos vale 1 ponto. No mata-mata,
+Placar = contagem de `gols` por `lado`; cartões somados por tipo. Na tela, o placar tem **[−] [número] [+]** de cada
+time (28/11/2026): cada toque grava na hora um gol sem nome a mais ou a menos. Empate na fase de grupos vale 1 ponto. No mata-mata,
 empate exige `penaltis` com vencedor (`pendencia: 'penaltis'` enquanto não houver). Devolve
 `{placar, cartoes, vencedor, empate, penaltis, pendencia, decidido}`.
 
@@ -232,7 +234,9 @@ pró/contra e saldos. A chave de ordenação é `[pts, sg, gp]` (society) ou `[v
 ordena pela chave e trata os **blocos empatados**:
 
 1. **Duas** equipes empatadas em tudo: vale o **confronto direto** (`vencedorConfronto`).
-2. **Três ou mais** (ou duas com o confronto empatado): o regulamento não tem 4º critério; o bloco vai para
+2. **Só no Society** (28/11/2026, decisão da organização): persistindo, **menos cartões vermelhos e, depois, menos
+   amarelos** (`disciplina`); os que empatam também nos cartões seguem para o sorteio, só entre si.
+3. **Três ou mais** (ou duas com o confronto empatado, e no Society também iguais nos cartões): o bloco vai para
    **sorteio**. A chave do sorteio é `esp|grupo|ids-ordenados|valores-dos-critérios`; se existir em
    `estado.sorteios`, vale a ordem guardada (critério "sorteio"); se não, a tabela devolve o empate em `empates` e a tela
    oferece **Sortear agora** (aleatório criptográfico) ou **Definir a ordem do sorteio feito na mesa**.
@@ -270,7 +274,7 @@ na tabela oficial + 1), `normalizarEstado` (backup de outro sistema vira estado 
 
 | rota | tela |
 |---|---|
-| `#/inicio` | os três torneios (progresso, ao vivo, próximo, campeão) e os links de "Como usar" |
+| `#/inicio` | os quatro torneios (progresso, ao vivo, próximo, campeão) e os links de "Como usar" |
 | `#/<esporte>/jogos` · `chave` · `regras` · `times` | as **4 abas** do esporte: **Jogos** (todos, por fase, com o resumo "✓ N de M concluídos"), **Chaveamento** (no Society e no Vôlei, a classificação dos grupos em cima e o mata-mata embaixo; no Dominó, o chaveamento), **Como usar** (com as regras), **Times** (Dominó: Duplas). Os endereços antigos `agora` e `tabela` abrem Jogos e Chaveamento |
 
 *Simplificado em 27/11/2026* (pedido: *"quero só deixar Jogos, Chaveamento, Como usar e a última tela, para que fique
@@ -381,9 +385,9 @@ Resultado: ~460 KB por arquivo, tudo dentro.
 
 | teste | o que garante |
 |---|---|
-| `teste_motor.js` (node, 65) | as regras de cada esporte, placares impossíveis recusados, desempates (confronto direto, empate de três e sorteio), chaveamento (quem passa), reabrir bloqueado, juntar backups, Nº de ordem |
-| `teste_tela.py` (Chrome headless, 80) | um torneio jogado **com cliques de verdade**: sem cronômetro; as 4 abas e o ✓ Concluído (card, resumo, faixa "Jogo concluído", Chaveamento com grupos e mata-mata); gol com nome, gol contra, −1, 2º amarelo → vermelho, desfazer; prévia; salvar sem placar não grava; SF 1 × 1 abrindo pênaltis (3 × 3 recusado, 3 × 4 aceito); Enter; festa; vôlei ponto a ponto e pelos sets (27 × 24 recusado ao digitar); dominó por batidas e por placar; sorteio; reabrir bloqueado; recarregar sem perder; Telão em outra aba; backup baixado; Como usar; Nº; redefinir (jogo, esporte, desfazer); **14 telas × 11 larguras (320 a 1920 px) sem rolagem lateral**; console sem erro |
-| `teste_arquivos.py` (30) | cada arquivo de esporte abre direto nele, sem os outros (nem por endereço); lança; Telão só com ele; larguras; o geral vê o que os três lançaram; redefinir num arquivo só não apaga os outros esportes |
+| `teste_motor.js` (node, 77) | as regras de cada esporte (o futevôlei a 18 e a 21), placares impossíveis recusados, desempates (confronto direto, cartões no Society, empate de três e sorteio), chaveamento (quem passa), reabrir bloqueado, juntar backups, Nº de ordem |
+| `teste_tela.py` (Chrome headless, 95) | um torneio jogado **com cliques de verdade**: sem cronômetro; as 4 abas e o ✓ Concluído (card, resumo, faixa "Jogo concluído", Chaveamento com grupos e mata-mata); o − e o + do placar do Society, gol com nome, gol contra, 2º amarelo → vermelho, desfazer; prévia; salvar sem placar não grava; SF 1 × 1 abrindo pênaltis (3 × 3 recusado, 3 × 4 aceito); Enter; festa; vôlei ponto a ponto e pelos sets (27 × 24 recusado ao digitar); dominó por batidas e por placar; o futevôlei de ponta a ponta (classificatória a 18, final a 21); sorteio; reabrir bloqueado; recarregar sem perder; Telão em outra aba; backup baixado; Como usar; Nº; redefinir (jogo, esporte, desfazer); **18 telas × 11 larguras (320 a 1920 px) sem rolagem lateral**; console sem erro |
+| `teste_arquivos.py` (38) | cada arquivo de esporte abre direto nele, sem os outros (nem por endereço); lança; Telão só com ele; larguras; o geral vê o que os quatro lançaram; redefinir num arquivo só não apaga os outros esportes |
 
 Regras de trabalho que ajudaram: **rodar a suíte inteira antes de cada entrega**; **duas rodadas verdes** nos testes de
 navegador (pega teste instável); medir `scrollWidth − clientWidth` em cada largura (o olho não pega 1 px); perfil
